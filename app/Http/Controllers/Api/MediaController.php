@@ -9,6 +9,7 @@ use App\Http\Resources\MediaResource;
 use App\Models\Media;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class MediaController extends Controller
 {
@@ -38,7 +39,14 @@ class MediaController extends Controller
 
     public function store(StoreMediaRequest $request)
     {
-        $media = Media::create($request->validated());
+        $data = $request->safe()->except('poster');
+
+        if ($request->hasFile('poster')) {
+            $data['poster_path'] = $request->file('poster')
+                ->store('posters', 'public');
+        }
+
+        $media = Media::create($data);
 
         return (new MediaResource($media))
             ->response()
@@ -47,20 +55,41 @@ class MediaController extends Controller
 
     public function update(UpdateMediaRequest $request, Media $media)
     {
-        $media->update($request->validated());
+        $data = $request->safe()->except('poster');
+
+        if ($request->hasFile('poster')) {
+            if ($media->poster_path) {
+                Storage::disk('public')->delete($media->poster_path);
+            }
+
+            $data['poster_path'] = $request->file('poster')
+                ->store('posters', 'public');
+        }
+
+        $media->update($data);
 
         return new MediaResource($media->fresh());
     }
 
     public function destroy(Media $media)
     {
+        if ($media->poster_path) {
+            Storage::disk('public')->delete($media->poster_path);
+        }
+
         $media->delete();
 
         return response()->noContent();
     }
 
-    public function addToCollection(User $user, Media $media)
+    public function addToCollection(Request $request, User $user, Media $media)
     {
+        if ((int) $request->user()->id !== (int) $user->id) {
+            return response()->json([
+                'message' => 'You can only manage your own collection.',
+            ], 403);
+        }
+
         if ($user->media()->where('media.id', $media->id)->exists()) {
             return response()->json([
                 'message' => 'Media already exists in this collection.',
@@ -75,8 +104,14 @@ class MediaController extends Controller
         ], 201);
     }
 
-    public function removeFromCollection(User $user, Media $media)
+    public function removeFromCollection(Request $request, User $user, Media $media)
     {
+        if ((int) $request->user()->id !== (int) $user->id) {
+            return response()->json([
+                'message' => 'You can only manage your own collection.',
+            ], 403);
+        }
+
         if (!$user->media()->where('media.id', $media->id)->exists()) {
             return response()->json([
                 'message' => 'Media not found in this collection.',

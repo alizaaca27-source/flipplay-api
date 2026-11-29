@@ -24,14 +24,33 @@ class UpdateMediaRequest extends FormRequest
                 'max:255',
                 Rule::unique('media', 'title')->ignore($media),
             ],
-            'type' => ['sometimes', 'required', Rule::in(['movie', 'series'])],
-            'description' => ['sometimes', 'nullable', 'string'],
+
+            'type' => [
+                'sometimes',
+                'required',
+                Rule::in(['movie', 'series']),
+            ],
+
+            'description' => [
+                'sometimes',
+                'nullable',
+                'string',
+            ],
+
             'release_year' => [
                 'sometimes',
                 'nullable',
                 'integer',
                 'min:1888',
                 'max:' . (date('Y') + 1),
+            ],
+
+            'poster' => [
+                'sometimes',
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:5120',
             ],
         ];
     }

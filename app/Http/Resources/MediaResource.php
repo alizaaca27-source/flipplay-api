@@ -15,9 +15,17 @@ class MediaResource extends JsonResource
             'type' => $this->type,
             'description' => $this->description,
             'release_year' => $this->release_year,
+
+            'poster_path' => $this->poster_path,
+
+            'poster_url' => $this->poster_path
+                ? asset('storage/' . $this->poster_path)
+                : null,
+
             'users' => UserResource::collection(
                 $this->whenLoaded('users')
             ),
+
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

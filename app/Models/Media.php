@@ -12,6 +12,7 @@ class Media extends Model
         'type',
         'description',
         'release_year',
+        'poster_path',
     ];
 
     public function users(): BelongsToMany
