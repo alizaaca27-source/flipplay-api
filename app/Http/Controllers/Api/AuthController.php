@@ -28,10 +28,10 @@ class AuthController extends Controller
     {
         $credentials = $request->validated();
 
-        if (!$token = Auth::guard('api')->attempt($credentials)) {
+        if (!$token = Auth::guard('api')->attempt($credentials)) { //sistem nerima email & pw, validasi, 
             return response()->json([
                 'message' => 'Invalid email or password.',
-            ], 401);
+            ], 401); 
         }
 
         return $this->respondWithToken($token);
@@ -53,7 +53,7 @@ class AuthController extends Controller
         ]);
     }
 
-    protected function respondWithToken(string $token)
+    protected function respondWithToken(string $token) //sistem mengembalikan
     {
         return response()->json([
             'access_token' => $token,

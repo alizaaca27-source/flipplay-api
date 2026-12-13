@@ -9,11 +9,9 @@ use Illuminate\Support\Facades\Route;
 // PUBLIC ROUTES
 // ==========================================
 
-// Authentication
 Route::post('/auth/register', [AuthController::class, 'register']);
 Route::post('/auth/login', [AuthController::class, 'login']);
 
-// Media: dapat dilihat oleh semua pengguna
 Route::get('/media', [MediaController::class, 'index']);
 Route::get('/media/{media}', [MediaController::class, 'show']);
 
