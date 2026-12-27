@@ -1,58 +1,100 @@
 # FlipPlay — Laravel REST API
 
-FlipPlay adalah project REST API berbasis Laravel 12 yang digunakan untuk mengelola data media berupa film dan series serta koleksi media milik pengguna.
+## 1. Deskripsi Proyek
 
-Project ini dibuat sebagai implementasi materi Laravel, meliputi Migration, Eloquent ORM, CRUD API, Form Request Validation, API Resource, dan relasi Many-to-Many.
+FlipPlay adalah aplikasi berbasis web dan REST API yang dikembangkan menggunakan Laravel untuk mengelola informasi film dan serial. Aplikasi ini menyediakan fitur autentikasi pengguna, pengelolaan media berdasarkan hak akses, serta pengelolaan koleksi media pribadi.
 
-## Teknologi yang Digunakan
+FlipPlay memiliki dua jenis role, yaitu **User** dan **Creator**. User dapat melihat dan mengelola koleksi media pribadi, sedangkan Creator memiliki akses untuk mengelola data media melalui Creator Studio.
 
-- PHP
+## 2. Teknologi yang Digunakan
+
+- PHP 8.5
 - Laravel 12
 - MySQL
+- JavaScript
+- HTML dan CSS
+- JWT Authentication
 - Eloquent ORM
 - Postman
+- TMDB API
 - Git dan GitHub
 
-## Fitur Utama
+## 3. Fitur yang Telah Diimplementasikan
 
-1. Menampilkan seluruh data media.
-2. Mencari media berdasarkan judul.
-3. Menampilkan detail media.
-4. Menambahkan data media.
-5. Memperbarui data media.
-6. Menghapus data media.
-7. Menambahkan media ke koleksi pengguna.
-8. Menampilkan koleksi media pengguna.
-9. Menghapus media dari koleksi pengguna.
-10. Validasi input menggunakan Form Request.
+### A. Autentikasi
+- Registrasi akun.
+- Login menggunakan JWT.
+- Logout.
+- Mendapatkan informasi pengguna yang sedang login.
+- Proteksi endpoint menggunakan token Bearer.
 
-## Struktur Database
+### B. Role-Based Access Control (RBAC)
+- Role User dan Creator.
+- Pembatasan akses berdasarkan role.
+- Endpoint Creator hanya dapat diakses oleh akun dengan role Creator.
 
-Project ini menggunakan dua entitas utama:
+### C. Pengelolaan Media
+- Melihat daftar media.
+- Melihat detail media.
+- Menambahkan media.
+- Mengubah data media.
+- Menghapus media.
+- Validasi data menggunakan Form Request.
 
-- **Media**: menyimpan informasi media seperti judul, jenis, deskripsi, dan tahun rilis.
-- **User**: menyimpan informasi pengguna.
+### D. Pengelolaan Koleksi
+- Menambahkan media ke koleksi pribadi.
+- Melihat daftar koleksi.
+- Menghapus media dari koleksi.
 
-Relasi antara User dan Media menggunakan Many-to-Many (`belongsToMany`) dengan tabel pivot `media_user`.
+### E. Creator Studio
+- Halaman khusus Creator.
+- Pengelolaan data media.
+- Integrasi pencarian media melalui TMDB API.
+- Dukungan pengelolaan informasi poster media.
 
-## Instalasi dan Menjalankan Project
+## 4. Persyaratan Instalasi
 
-### 1. Clone Repository
+Pastikan perangkat sudah memiliki:
+- PHP dan Composer.
+- MySQL atau XAMPP.
+- Node.js dan npm.
+- Git.
+
+## 5. Instalasi dan Konfigurasi
+
+### Langkah 1 — Clone Repository
 
 ```bash
 git clone https://github.com/alizaaca27-source/flipplay-api.git
+```
+
+Masuk ke folder proyek:
+
+```bash
 cd flipplay-api
 ```
 
-### 2. Install Dependency
+### Langkah 2 — Install Dependency
 
 ```bash
 composer install
 ```
 
-### 3. Konfigurasi Environment
+```bash
+npm install
+```
 
-Salin file `.env.example` menjadi `.env`, kemudian sesuaikan konfigurasi database:
+### Langkah 3 — Konfigurasi Environment
+
+Salin file `.env.example` menjadi `.env`.
+
+Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Sesuaikan konfigurasi database pada file `.env`:
 
 ```env
 DB_CONNECTION=mysql
@@ -63,126 +105,106 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Buat database dengan nama `flipplay_api` melalui phpMyAdmin atau MySQL.
+Sesuaikan juga konfigurasi TMDB jika ingin menggunakan integrasi pencarian media:
 
-### 4. Generate Application Key
+```env
+TMDB_READ_ACCESS_TOKEN=isi_token_tmdb
+```
+
+Jangan membagikan token atau kredensial pribadi ke repository publik.
+
+### Langkah 4 — Generate Application Key
 
 ```bash
 php artisan key:generate
 ```
 
-### 5. Jalankan Migration
+### Langkah 5 — Migrasi Database
+
+Pastikan MySQL sudah aktif, kemudian jalankan:
 
 ```bash
 php artisan migrate
 ```
 
-### 6. Isi Data Demo
+Jika membutuhkan data demo dan seeder tersedia:
 
 ```bash
 php artisan db:seed --class=FlipPlayDemoSeeder
 ```
 
-### 7. Jalankan Server
+### Langkah 6 — Menjalankan Aplikasi
+
+Jalankan server Laravel:
 
 ```bash
 php artisan serve
 ```
 
-Server secara default dapat diakses melalui:
+Jalankan frontend asset jika diperlukan:
 
-`http://127.0.0.1:8000`
-
-## API Endpoints
-
-Base URL:
-
-`http://127.0.0.1:8000/api`
-
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| GET | `/media` | Menampilkan seluruh media |
-| GET | `/media?search=judul` | Mencari media berdasarkan judul |
-| GET | `/media/{media}` | Menampilkan detail media |
-| POST | `/media` | Menambahkan media |
-| PUT | `/media/{media}` | Memperbarui media |
-| PATCH | `/media/{media}` | Memperbarui media |
-| DELETE | `/media/{media}` | Menghapus media |
-| POST | `/users/{user}/collection/{media}` | Menambahkan media ke koleksi |
-| GET | `/users/{user}/collection` | Menampilkan koleksi pengguna |
-| DELETE | `/users/{user}/collection/{media}` | Menghapus media dari koleksi |
-
-## Contoh Request
-
-### Menambahkan Media
-
-Method: `POST`
-
-Endpoint: `/api/media`
-
-```json
-{
-    "title": "Your Name",
-    "type": "movie",
-    "description": "An animated fantasy film.",
-    "release_year": 2016
-}
+```bash
+npm run dev
 ```
 
-### Memperbarui Media
+Aplikasi dapat diakses melalui:
 
-Method: `PATCH`
-
-Endpoint: `/api/media/1`
-
-```json
-{
-    "description": "Updated description for Interstellar."
-}
+```text
+http://127.0.0.1:8000
 ```
 
-### Menambahkan Media ke Koleksi
+Base URL API:
 
-Method: `POST`
+```text
+http://127.0.0.1:8000/api
+```
 
-Endpoint: `/api/users/1/collection/1`
+## 6. Cara Menggunakan Aplikasi
 
-### Menghapus Media dari Koleksi
+### User
+1. Buka halaman FlipPlay.
+2. Registrasi akun atau login.
+3. Setelah berhasil login, pengguna dapat mengakses fitur sesuai role User.
+4. Jelajahi media yang tersedia.
+5. Tambahkan media ke koleksi pribadi.
+6. Lihat atau hapus media dari koleksi.
 
-Method: `DELETE`
+### Creator
+1. Login menggunakan akun dengan role Creator.
+2. Masuk ke halaman Creator Studio.
+3. Kelola informasi media.
+4. Gunakan fitur pencarian TMDB untuk membantu menemukan informasi media.
+5. Simpan perubahan data media.
 
-Endpoint: `/api/users/1/collection/1`
+### Pengujian REST API
+1. Jalankan server Laravel.
+2. Buka Postman.
+3. Gunakan Base URL `http://127.0.0.1:8000/api`.
+4. Lakukan request sesuai endpoint yang tersedia.
+5. Untuk endpoint yang membutuhkan autentikasi, gunakan token JWT pada bagian Authorization dengan tipe Bearer Token.
+6. Periksa response dan HTTP status code.
 
-## Validasi dan Error Handling
+## 7. Database
 
-Project ini menggunakan Form Request Validation untuk memvalidasi data yang diterima API.
+Database utama yang digunakan adalah MySQL dengan nama `flipplay_api`.
 
-Beberapa HTTP status code yang digunakan:
+Tabel utama:
+- `users`: menyimpan data pengguna dan role.
+- `media`: menyimpan informasi film atau serial.
+- `media_user`: tabel pivot untuk relasi koleksi antara pengguna dan media.
 
-| Status Code | Keterangan |
-|---|---|
-| 200 | Request berhasil |
-| 201 | Data berhasil dibuat |
-| 204 | Data berhasil dihapus |
-| 404 | Data tidak ditemukan |
-| 409 | Data duplikat dalam koleksi |
-| 422 | Validasi input gagal |
+Relasi antara User dan Media menggunakan relasi many-to-many melalui tabel pivot `media_user`.
 
-## Pengujian API
+## 8. Repository
 
-Pengujian endpoint dilakukan menggunakan Postman, meliputi:
+GitHub Repository:
 
-- Pengambilan data media.
-- Pencarian dan detail media.
-- Penambahan, pembaruan, dan penghapusan media.
-- Pengelolaan koleksi pengguna.
-- Pengujian data duplikat dengan respons 409.
-- Pengujian validasi input dengan respons 422.
+https://github.com/alizaaca27-source/flipplay-api
 
-## Repository
+Branch pengembangan Modul 6:
 
-GitHub: https://github.com/alizaaca27-source/flipplay-api
+`feature/modul6`
 
 ---
 
-**FlipPlay — Laravel REST API Project**
+**Catatan:** README ini merupakan dokumentasi Pra-UAP. Dokumentasi akan diperbarui setelah UAP sesuai Development Challenge dan hasil implementasi fitur lanjutan.
