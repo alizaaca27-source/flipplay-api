@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlipPlay - The Vibe Grid | Modul 2 Demo</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <div class="brand-logo">FP</div>
+        <div class="brand-text">
+          <span class="brand-name">FlipPlay</span>
+          <span class="brand-sub">The Vibe Grid</span>
+        </div>
+      </div>
+
+      <div class="nav-badges">
+        <span class="badge badge-academic">Modul 2 Web Programming</span>
+        <button id="toggle-source-btn" class="btn-source" title="Ganti sumber data (Live API / Fallback)">
+          <span class="status-dot live" id="source-status-dot"></span>
+          <span id="source-label">Source: Live Jikan API</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-glow"></div>
+      <div class="hero-content">
+        <p class="hero-tag">✨ FlipPlay Discovery Engine</p>
+        <h1 class="hero-title">The Vibe Grid</h1>
+        <p class="hero-description">
+          Jelajahi anime dan media terbaik yang disesuaikan dengan suasana hatimu. 
+          Manfaatkan <strong>Unified Search</strong> secara real-time dan kurasi instan dengan <strong>Aura-Based Discovery</strong>.
+        </p>
+
+        <!-- Stats Bar computed via Array Methods (reduce, filter, map) -->
+        <div class="stats-bar" id="stats-bar">
+          <div class="stat-item">
+            <span class="stat-label">Total Ditampilkan</span>
+            <span class="stat-value" id="stat-count">0 Media</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-label">Rata-rata Skor</span>
+            <span class="stat-value" id="stat-avg-score">0.0 ★</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-label">Aura Aktif</span>
+            <span class="stat-value active-aura-text" id="stat-active-aura">Semua Vibe</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls Section: Unified Search + Aura Filter + Sort -->
+    <section class="controls-section">
+      <!-- Search Form (Event: submit & input) -->
+      <form id="search-form" class="search-form" role="search">
+        <div class="search-input-wrapper">
+          <span class="search-icon">🔍</span>
+          <input 
+            type="text" 
+            id="search-input" 
+            class="search-input" 
+            placeholder="Ketik judul anime secara real-time (contoh: Frieren, Titan, Hunter, Bocchi)..."
+            autocomplete="off"
+          />
+          <button type="button" id="clear-search-btn" class="btn-clear hidden" title="Hapus pencarian">✕</button>
+        </div>
+        <button type="submit" class="btn-search-submit">Cari</button>
+      </form>
+
+      <!-- Aura-Based Discovery Buttons (Event: click) -->
+      <div class="aura-container">
+        <div class="aura-header">
+          <span class="aura-title">Pilih Aura Mood:</span>
+          <span class="aura-hint">(Klik tombol untuk menyaring data yang sudah diambil)</span>
+        </div>
+        <div class="aura-buttons" id="aura-button-group">
+          <button type="button" class="btn-aura active" data-aura="all">
+            <span class="aura-icon">✨</span> Semua Vibe
+          </button>
+          <button type="button" class="btn-aura" data-aura="High Energy">
+            <span class="aura-icon">⚡</span> High Energy
+          </button>
+          <button type="button" class="btn-aura" data-aura="Melancholy">
+            <span class="aura-icon">🌧️</span> Melancholy
+          </button>
+          <button type="button" class="btn-aura" data-aura="Binge Mode">
+            <span class="aura-icon">🍿</span> Binge Mode
+          </button>
+          <button type="button" class="btn-aura" data-aura="Chill Vibe">
+            <span class="aura-icon">☕</span> Chill Vibe
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Sorting Bar (Event: change) -->
+      <div class="filter-meta-bar">
+        <div class="results-feedback" id="results-feedback">
+          Menyiapkan data...
+        </div>
+        <div class="sort-wrapper">
+          <label for="sort-select">Urutkan:</label>
+          <select id="sort-select" class="sort-select">
+            <option value="score-desc">Skor Tertinggi (★)</option>
+            <option value="score-asc">Skor Terendah</option>
+            <option value="title-asc">Judul (A - Z)</option>
+            <option value="episodes-desc">Episode Terbanyak</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Content Area: Loading, Error, Empty, and Cards Grid -->
+    <section class="grid-section">
+      <!-- Loading State Container -->
+      <div id="loading-state" class="state-container">
+        <div class="loading-spinner"></div>
+        <h3 class="state-title">Menghubungkan ke API...</h3>
+        <p class="state-desc" id="loading-message">Mengambil daftar media secara asynchronous via Fetch API...</p>
+        <!-- Skeleton Card Placeholders -->
+        <div class="skeleton-grid">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+      </div>
+
+      <!-- Error State Container (Event: click on retry/fallback) -->
+      <div id="error-state" class="state-container hidden">
+        <div class="error-icon-box">⚠️</div>
+        <h3 class="state-title error-title">Gagal Mengambil Data API</h3>
+        <p class="state-desc error-text" id="error-message">Terjadi kendala saat menghubungi server API.</p>
+        <div class="error-actions">
+          <button type="button" id="retry-btn" class="btn-action btn-retry">
+            🔄 Coba Lagi (Fetch API)
+          </button>
+          <button type="button" id="use-fallback-btn" class="btn-action btn-fallback">
+            📦 Pakai Data Cadangan FlipPlay
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty State Container (when search or aura finds 0 matches) -->
+      <div id="empty-state" class="state-container hidden">
+        <div class="empty-icon-box">🔍</div>
+        <h3 class="state-title">Tidak Ada Media yang Cocok</h3>
+        <p class="state-desc" id="empty-desc">Coba sesuaikan kata kunci pencarian atau ubah filter Aura.</p>
+        <button type="button" id="reset-filters-btn" class="btn-action btn-reset">
+          🔄 Reset Pencarian & Aura
+        </button>
+      </div>
+
+      <!-- The Vibe Grid Container (Cards rendered dynamically via template literals) -->
+      <div id="media-grid" class="media-grid"></div>
+    </section>
+  </main>
+
+  <!-- Interactive Detail Modal -->
+  <div id="detail-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-card">
+      <button type="button" id="modal-close-btn" class="modal-close-btn" aria-label="Tutup modal">✕</button>
+      <div id="modal-body" class="modal-body">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <strong>FlipPlay - The Vibe Grid</strong>
+        <p>Praktikum Pemrograman Web - Laboratorium Informatika UMM</p>
+      </div>
+      <div class="footer-features">
+        <span>✨ Fetch API (Async/Await)</span>
+        <span>⚡ Unified Real-Time Search</span>
+        <span>🎨 Aura Filter Engine</span>
+        <span>📐 ES6+ & Array Methods</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts: External script structure as recommended in module -->
+  <script src="fallback-data.js"></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
