@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\TmdbController;
 use Illuminate\Support\Facades\Route;
 
 // ==========================================
@@ -51,6 +52,9 @@ Route::middleware('auth:api')->group(function () {
         ->prefix('creator')
         ->group(function () {
 
+            Route::get('/tmdb/search', [TmdbController::class, 'search']);
+            Route::get('/tmdb/poster', [TmdbController::class, 'poster']);
+
             Route::get('/media', [MediaController::class, 'index']);
             Route::post('/media', [MediaController::class, 'store']);
 
@@ -62,3 +66,4 @@ Route::middleware('auth:api')->group(function () {
         });
 
 });
+
